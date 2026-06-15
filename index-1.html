@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1A73E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SA Cloud">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>SA Cloud App</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1A73E8;
+  --primary-dark: #1557B0;
+  --primary-light: #E8F0FE;
+  --accent: #34A853;
+  --accent-light: #E6F4EA;
+  --warn: #FBBC04;
+  --error: #EA4335;
+  --bg: #F8FAFF;
+  --surface: #FFFFFF;
+  --surface2: #F1F3F9;
+  --text: #1C1B1F;
+  --text2: #49454F;
+  --text3: #79747E;
+  --border: #E0E0E0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --nav-h: 64px;
+  --header-h: 60px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme="dark"] {
+  --primary: #4D90FE;
+  --primary-dark: #3B78DC;
+  --primary-light: #1A2744;
+  --accent: #34A853;
+  --accent-light: #1A2E1F;
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --surface2: #263348;
+  --text: #E2E8F0;
+  --text2: #94A3B8;
+  --text3: #64748B;
+  --border: #334155;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ===== HEADER ===== */
+.header {
+  height: var(--header-h);
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-top: env(safe-area-inset-top, 0);
+  box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+}
+.header.white {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+.header.white .header-title { color: var(--text); }
+.header.white .header-icon { color: var(--text2); }
+.header-back {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  cursor: pointer;
+  color: white;
+  font-size: 20px;
+  border: none;
+  flex-shrink: 0;
+}
+.header.white .header-back {
+  background: var(--surface2);
+  color: var(--text);
+}
+.header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+  flex: 1;
+}
+.header-icon {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  cursor: pointer;
+  color: white;
+  font-size: 18px;
+  border: none;
+  flex-shrink: 0;
+}
+
+/* ===== SCROLL CONTENT ===== */
+.scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--nav-h) + 16px + var(--safe-bottom));
+}
+.scroll-content.no-nav { padding-bottom: 24px; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--text3);
+  transition: color 0.2s;
+}
+.nav-item.active { color: var(--primary); }
+.nav-icon {
+  width: 48px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 16px;
+  font-size: 20px;
+  transition: background 0.2s;
+}
+.nav-item.active .nav-icon { background: var(--primary-light); }
+.nav-label { font-size: 11px; font-weight: 500; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin: 0 16px 12px;
+}
+.card.clickable { cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; }
+.card.clickable:active { transform: scale(0.98); box-shadow: none; }
+
+/* ===== BADGES ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge.active { background: var(--accent-light); color: var(--accent); }
+.badge.inactive { background: #FEE8E8; color: #C62828; }
+.badge.pending { background: #FFF8E1; color: #F57F17; }
+.badge.level1 { background: #E8F5E9; color: #2E7D32; }
+.badge.level2 { background: #E3F2FD; color: #1565C0; }
+.badge.level3 { background: #F3E5F5; color: #6A1B9A; }
+.badge.level4 { background: #FFF3E0; color: #E65100; }
+.badge.super { background: #FCE4EC; color: #880E4F; }
+.badge.national { background: #E8EAF6; color: #283593; }
+.badge.state { background: #E0F2F1; color: #004D40; }
+
+/* ===== STATS GRID ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px 12px;
+}
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.stat-icon { font-size: 28px; margin-bottom: 8px; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--primary); }
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; font-weight: 500; }
+
+/* ===== LIST ITEM ===== */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.list-item:active { background: var(--surface2); }
+.list-item:last-child { border-bottom: none; }
+.avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.avatar.green { background: var(--accent-light); color: var(--accent); }
+.avatar.purple { background: #F3E5F5; color: #7B1FA2; }
+.list-info { flex: 1; min-width: 0; }
+.list-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.list-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.list-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.chevron { color: var(--text3); font-size: 16px; }
+
+/* ===== SEARCH BAR ===== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface2);
+  border-radius: 28px;
+  padding: 10px 16px;
+  margin: 12px 16px;
+  gap: 8px;
+  border: 1px solid var(--border);
+}
+.search-bar input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+}
+.search-bar input::placeholder { color: var(--text3); }
+.search-icon { color: var(--text3); font-size: 18px; }
+
+/* ===== FILTER CHIPS ===== */
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  gap: 4px;
+}
+.chip.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ===== FAB ===== */
+.fab {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 16px + var(--safe-bottom));
+  right: 16px;
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: var(--primary);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 14px rgba(26,115,232,0.4);
+  cursor: pointer;
+  border: none;
+  z-index: 99;
+  transition: transform 0.1s;
+}
+.fab:active { transform: scale(0.93); }
+
+/* ===== SECTION HEADER ===== */
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 16px 16px 8px;
+}
+
+/* ===== DIVIDER ===== */
+.divider { height: 8px; background: var(--surface2); }
+
+/* ===== FORM ===== */
+.form-group { padding: 0 16px 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--primary); }
+.form-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  font-family: inherit;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2379747E' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+/* ===== BUTTON ===== */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  width: 100%;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(26,115,232,0.3); }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-danger { background: #FEE8E8; color: #C62828; }
+
+/* ===== DIKSHA TIMELINE ===== */
+.timeline { padding: 0 16px; }
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 20px;
+  position: relative;
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.timeline-line {
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-item:last-child .timeline-line { display: none; }
+.timeline-content { flex: 1; padding-top: 6px; }
+.timeline-title { font-size: 15px; font-weight: 600; }
+.timeline-date { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.timeline-loc { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.timeline-dot.l1 { background: #E8F5E9; color: #2E7D32; }
+.timeline-dot.l2 { background: #E3F2FD; color: #1565C0; }
+.timeline-dot.l3 { background: #F3E5F5; color: #6A1B9A; }
+.timeline-dot.l4 { background: #FFF3E0; color: #E65100; }
+.timeline-dot.empty { background: var(--surface2); color: var(--text3); border: 2px dashed var(--border); }
+
+/* ===== LOGIN ===== */
+#login-screen {
+  background: var(--primary);
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.login-logo {
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+.login-title { font-size: 28px; font-weight: 700; color: white; text-align: center; }
+.login-sub { font-size: 14px; color: rgba(255,255,255,0.75); text-align: center; margin-top: 4px; margin-bottom: 32px; }
+.login-card {
+  background: white;
+  border-radius: 24px;
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+}
+.login-field {
+  margin-bottom: 16px;
+}
+.login-label { font-size: 13px; font-weight: 600; color: #49454F; margin-bottom: 6px; }
+.login-input-wrap { position: relative; }
+.login-input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid #E0E0E0;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  font-family: inherit;
+  color: #1C1B1F;
+  transition: border-color 0.15s;
+}
+.login-input:focus { border-color: #1A73E8; }
+.pwd-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  color: #79747E;
+  background: none;
+  border: none;
+}
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background: #1A73E8;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.forgot-link {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #1A73E8;
+  cursor: pointer;
+}
+.role-select {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.role-chip {
+  flex: 1;
+  padding: 8px 4px;
+  border: 1.5px solid #E0E0E0;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #49454F;
+  transition: all 0.15s;
+}
+.role-chip.active { border-color: #1A73E8; background: #E8F0FE; color: #1A73E8; }
+
+/* ===== HERO BANNER ===== */
+.hero-banner {
+  background: linear-gradient(135deg, var(--primary) 0%, #0D47A1 100%);
+  margin: 12px 16px;
+  border-radius: var(--radius);
+  padding: 20px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.hero-banner::after {
+  content: '☁';
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  font-size: 80px;
+  opacity: 0.1;
+}
+.hero-greeting { font-size: 13px; opacity: 0.85; margin-bottom: 4px; }
+.hero-name { font-size: 20px; font-weight: 700; }
+.hero-area { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255,255,255,0.2);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* ===== QUICK ACTIONS ===== */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.qa-icon {
+  width: 50px; height: 50px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.qa-label { font-size: 11px; font-weight: 500; color: var(--text2); text-align: center; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 12px + var(--safe-bottom));
+  left: 16px; right: 16px;
+  background: #323232;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 1000;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 32px;
+  text-align: center;
+}
+.empty-icon { font-size: 56px; margin-bottom: 16px; }
+.empty-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.empty-sub { font-size: 14px; color: var(--text3); line-height: 1.5; }
+
+/* ===== PROFILE HEADER ===== */
+.profile-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #0D47A1 100%);
+  padding: 24px 16px 20px;
+  text-align: center;
+  color: white;
+}
+.profile-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 auto 12px;
+  border: 3px solid rgba(255,255,255,0.4);
+}
+.profile-name { font-size: 20px; font-weight: 700; }
+.profile-id { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+/* ===== INFO ROWS ===== */
+.info-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.info-row:last-child { border-bottom: none; }
+.info-icon { font-size: 18px; width: 28px; flex-shrink: 0; }
+.info-content { flex: 1; }
+.info-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.info-value { font-size: 14px; color: var(--text); margin-top: 2px; font-weight: 500; }
+
+/* ===== SPLASH ===== */
+#splash-screen {
+  background: var(--primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.splash-logo {
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 30px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.85; }
+}
+.splash-title { font-size: 32px; font-weight: 700; color: white; }
+.splash-sub { font-size: 14px; color: rgba(255,255,255,0.7); }
+.splash-loader {
+  width: 40px; height: 4px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 24px;
+}
+.splash-progress {
+  height: 100%;
+  background: white;
+  border-radius: 2px;
+  animation: load 1.8s ease-in-out forwards;
+}
+@keyframes load { from { width: 0; } to { width: 100%; } }
+
+/* ===== REPORT SECTIONS ===== */
+.report-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 16px 12px;
+}
+.report-type-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.report-type-card.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.report-type-icon { font-size: 26px; margin-bottom: 8px; }
+.report-type-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.report-type-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ===== DARK MODE TOGGLE ===== */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.toggle-track {
+  width: 44px; height: 24px;
+  background: var(--border);
+  border-radius: 12px;
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track.on { background: var(--primary); }
+.toggle-thumb {
+  width: 20px; height: 20px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px; left: 2px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle-track.on .toggle-thumb { transform: translateX(20px); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash-screen" class="screen active">
+  <div class="splash-logo">☁️</div>
+  <div class="splash-title">SA Cloud</div>
+  <div class="splash-sub">Member & Sevadar Management</div>
+  <div class="splash-loader"><div class="splash-progress"></div></div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen">
+  <div class="login-logo">☁️</div>
+  <div class="login-title">SA Cloud App</div>
+  <div class="login-sub">Secure Administrative Portal</div>
+  <div class="login-card">
+    <div style="font-size:13px;font-weight:600;color:#49454F;margin-bottom:10px;">Access Level</div>
+    <div class="role-select">
+      <div class="role-chip active" onclick="selectRole(this,'Super Admin')">👑 Super</div>
+      <div class="role-chip" onclick="selectRole(this,'State Admin')">🏛️ State</div>
+      <div class="role-chip" onclick="selectRole(this,'Sevadar')">🤝 Sevadar</div>
+    </div>
+    <div class="login-field">
+      <div class="login-label">User ID</div>
+      <input class="login-input" type="text" placeholder="Enter your User ID" id="login-id">
+    </div>
+    <div class="login-field">
+      <div class="login-label">Password</div>
+      <div class="login-input-wrap">
+        <input class="login-input" type="password" placeholder="Enter password" id="login-pwd" style="padding-right:44px">
+        <button class="pwd-toggle" onclick="togglePwd()" id="pwd-eye">👁️</button>
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Login →</button>
+    <div class="forgot-link">Forgot Password?</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen" class="screen">
+  <div class="header">
+    <span class="header-title">☁️ SA Cloud</span>
+    <button class="header-icon" onclick="showScreen('settings-screen')">⚙️</button>
+    <button class="header-icon" onclick="showScreen('notifications-screen')">🔔</button>
+  </div>
+  <div class="scroll-content">
+    <div class="hero-banner">
+      <div class="hero-greeting">Namaste 🙏</div>
+      <div class="hero-name">Rajesh Kumar Ji</div>
+      <div class="hero-area">📍 Haryana State</div>
+      <div class="hero-tag">👑 Super Admin</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">2,847</div>
+        <div class="stat-label">Total Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏠</div>
+        <div class="stat-value">634</div>
+        <div class="stat-label">Families</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🤝</div>
+        <div class="stat-value">128</div>
+        <div class="stat-label">Sevadars</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📍</div>
+        <div class="stat-value">47</div>
+        <div class="stat-label">Villages</div>
+      </div>
+    </div>
+
+    <div class="section-title">Quick Actions</div>
+    <div class="quick-actions">
+      <div class="quick-action" onclick="showScreen('add-member-screen')">
+        <div class="qa-icon" style="background:#E8F0FE;">➕</div>
+        <div class="qa-label">Add Member</div>
+      </div>
+      <div class="quick-action" onclick="showScreen('members-screen')">
+        <div class="qa-icon" style="background:#E6F4EA;">🔍</div>
+        <div class="qa-label">Search</div>
+      </div>
+      <div class="quick-action" onclick="showScreen('reports-screen')">
+        <div class="qa-icon" style="background:#FFF3E0;">📊</div>
+        <div class="qa-label">Reports</div>
+      </div>
+      <div class="quick-action" onclick="showScreen('locations-screen')">
+        <div class="qa-icon" style="background:#FCE4EC;">🗺️</div>
+        <div class="qa-label">Locations</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title">Recent Members</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar">RS</div>
+        <div class="list-info">
+          <div class="list-name">Ramesh Singh</div>
+          <div class="list-sub">📍 Ambala · ID: MBR-2847</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level2">Satnam</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar green">PD</div>
+        <div class="list-info">
+          <div class="list-name">Priya Devi</div>
+          <div class="list-sub">📍 Karnal · ID: MBR-2846</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level1">Pratham</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar purple">AK</div>
+        <div class="list-info">
+          <div class="list-name">Arjun Kumar</div>
+          <div class="list-sub">📍 Rohtak · ID: MBR-2845</div>
+        </div>
+        <div class="list-right">
+          <span class="badge pending">Pending</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" style="margin-top:12px;"></div>
+    <div class="section-title">Diksha Distribution</div>
+    <div class="card" style="padding:20px;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:500;color:var(--text);">Pratham Naam</span>
+            <span style="font-size:13px;font-weight:600;color:#2E7D32;">1,240 (43%)</span>
+          </div>
+          <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:43%;background:#34A853;border-radius:4px;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:500;color:var(--text);">Satnam</span>
+            <span style="font-size:13px;font-weight:600;color:#1565C0;">892 (31%)</span>
+          </div>
+          <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:31%;background:#1A73E8;border-radius:4px;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:500;color:var(--text);">Saarnaam</span>
+            <span style="font-size:13px;font-weight:600;color:#6A1B9A;">512 (18%)</span>
+          </div>
+          <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:18%;background:#9C27B0;border-radius:4px;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:500;color:var(--text);">Saar Shabad</span>
+            <span style="font-size:13px;font-weight:600;color:#E65100;">203 (8%)</span>
+          </div>
+          <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:8%;background:#FF6D00;border-radius:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- MEMBERS LIST -->
+<div id="members-screen" class="screen">
+  <div class="header">
+    <span class="header-title">Members</span>
+    <button class="header-icon" onclick="showScreen('add-member-screen')">➕</button>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Name, ID, Mobile, Village..." oninput="filterMembers(this.value)">
+  </div>
+  <div class="filter-chips">
+    <div class="chip active" onclick="filterChip(this,'all')">All (2847)</div>
+    <div class="chip" onclick="filterChip(this,'active')">✅ Active</div>
+    <div class="chip" onclick="filterChip(this,'pending')">⏳ Pending</div>
+    <div class="chip" onclick="filterChip(this,'l1')">🟢 Pratham</div>
+    <div class="chip" onclick="filterChip(this,'l2')">🔵 Satnam</div>
+    <div class="chip" onclick="filterChip(this,'l3')">🟣 Saarnaam</div>
+    <div class="chip" onclick="filterChip(this,'l4')">🟠 Saar Shabad</div>
+  </div>
+  <div class="scroll-content" style="padding-bottom:calc(var(--nav-h) + 72px + var(--safe-bottom));">
+    <div style="background:var(--surface);overflow:hidden;" id="member-list">
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar">RS</div>
+        <div class="list-info">
+          <div class="list-name">Ramesh Singh</div>
+          <div class="list-sub">MBR-2847 · 📍 Ambala, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level2">Satnam</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar green">PD</div>
+        <div class="list-info">
+          <div class="list-name">Priya Devi</div>
+          <div class="list-sub">MBR-2846 · 📍 Karnal, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level1">Pratham</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar purple">AK</div>
+        <div class="list-info">
+          <div class="list-name">Arjun Kumar</div>
+          <div class="list-sub">MBR-2845 · 📍 Rohtak, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge pending">Pending</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar" style="background:#FFF3E0;color:#E65100;">SM</div>
+        <div class="list-info">
+          <div class="list-name">Sunita Mehra</div>
+          <div class="list-sub">MBR-2844 · 📍 Panipat, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level4">Saar Shabad</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar" style="background:#F3E5F5;color:#7B1FA2;">VS</div>
+        <div class="list-info">
+          <div class="list-name">Vikram Sharma</div>
+          <div class="list-sub">MBR-2843 · 📍 Hisar, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level3">Saarnaam</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar">MV</div>
+        <div class="list-info">
+          <div class="list-name">Meena Verma</div>
+          <div class="list-sub">MBR-2842 · 📍 Sirsa, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="badge level1">Pratham</span>
+        </div>
+      </div>
+      <div class="list-item" onclick="showMemberProfile()">
+        <div class="avatar green">KP</div>
+        <div class="list-info">
+          <div class="list-name">Kamlesh Prasad</div>
+          <div class="list-sub">MBR-2841 · 📍 Faridabad, Haryana</div>
+        </div>
+        <div class="list-right">
+          <span class="badge inactive">Inactive</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="fab" onclick="showScreen('add-member-screen')">+</button>
+</div>
+
+<!-- MEMBER PROFILE -->
+<div id="profile-screen" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goBack()">←</button>
+    <span class="header-title">Member Profile</span>
+    <button class="header-icon" onclick="showScreen('add-member-screen')">✏️</button>
+  </div>
+  <div class="scroll-content no-nav">
+    <div class="profile-header">
+      <div class="profile-avatar">RS</div>
+      <div class="profile-name">Ramesh Singh</div>
+      <div class="profile-id">MBR-2847 · Family: FAM-1024</div>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;">
+        <span class="badge active">Active</span>
+        <span class="badge level2">Satnam Level</span>
+      </div>
+    </div>
+
+    <div class="section-title">Personal Information</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="info-row">
+        <div class="info-icon">👤</div>
+        <div class="info-content">
+          <div class="info-label">Full Name</div>
+          <div class="info-value">Ramesh Singh</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">👨</div>
+        <div class="info-content">
+          <div class="info-label">Father's Name</div>
+          <div class="info-value">Shyam Singh</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🎂</div>
+        <div class="info-content">
+          <div class="info-label">Date of Birth</div>
+          <div class="info-value">14 March 1978 (47 years)</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">💼</div>
+        <div class="info-content">
+          <div class="info-label">Occupation</div>
+          <div class="info-value">Farmer</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">📱</div>
+        <div class="info-content">
+          <div class="info-label">Mobile Number</div>
+          <div class="info-value">+91 98765 43210</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Location</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="info-row">
+        <div class="info-icon">🏘️</div>
+        <div class="info-content">
+          <div class="info-label">Village</div>
+          <div class="info-value">Shahabad</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🏙️</div>
+        <div class="info-content">
+          <div class="info-label">District</div>
+          <div class="info-value">Ambala</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🗺️</div>
+        <div class="info-content">
+          <div class="info-label">State</div>
+          <div class="info-value">Haryana</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Nam Diksha Progression</div>
+    <div class="timeline" style="padding:0 16px 4px;">
+      <div class="timeline-item">
+        <div class="timeline-dot l1">1</div>
+        <div class="timeline-line"></div>
+        <div class="timeline-content">
+          <div class="timeline-title" style="color:#2E7D32;">✅ Pratham Naam</div>
+          <div class="timeline-date">📅 15 January 2012</div>
+          <div class="timeline-loc">📍 Amritsar, Punjab</div>
+          <div style="margin-top:6px;font-size:12px;color:var(--text3);background:var(--surface2);padding:8px 10px;border-radius:8px;">First initiation received at the annual satsang.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot l2">2</div>
+        <div class="timeline-line"></div>
+        <div class="timeline-content">
+          <div class="timeline-title" style="color:#1565C0;">✅ Satnam</div>
+          <div class="timeline-date">📅 8 March 2016</div>
+          <div class="timeline-loc">📍 Ludhiana, Punjab</div>
+          <div style="margin-top:6px;font-size:12px;color:var(--text3);background:var(--surface2);padding:8px 10px;border-radius:8px;">Second level attained after 4 years of devotion.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot empty">3</div>
+        <div class="timeline-line"></div>
+        <div class="timeline-content">
+          <div class="timeline-title" style="color:var(--text3);">⏳ Saarnaam</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;">Not yet received</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot empty">4</div>
+        <div class="timeline-content">
+          <div class="timeline-title" style="color:var(--text3);">⏳ Saar Shabad</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;">Not yet received</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px;">
+      <button class="btn btn-outline" onclick="showToast('Edit mode activated')">✏️ Edit Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MEMBER -->
+<div id="add-member-screen" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goBack()">←</button>
+    <span class="header-title">Add Member</span>
+  </div>
+  <div class="scroll-content no-nav">
+    <div style="display:flex;gap:8px;padding:12px 16px 4px;">
+      <div id="step-1-ind" style="flex:1;height:4px;border-radius:2px;background:var(--primary);"></div>
+      <div id="step-2-ind" style="flex:1;height:4px;border-radius:2px;background:var(--border);"></div>
+      <div id="step-3-ind" style="flex:1;height:4px;border-radius:2px;background:var(--border);"></div>
+    </div>
+    <div style="padding:4px 16px 12px;font-size:12px;color:var(--text3);" id="step-label">Step 1 of 3 · Personal Details</div>
+
+    <div id="form-step-1">
+      <div class="form-group">
+        <div class="form-label">Full Name *</div>
+        <input class="form-input" type="text" placeholder="Enter full name">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Father's Name</div>
+        <input class="form-input" type="text" placeholder="Enter father's name">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Mother's Name</div>
+        <input class="form-input" type="text" placeholder="Enter mother's name">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Date of Birth</div>
+        <input class="form-input" type="date">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Gender</div>
+        <select class="form-select">
+          <option>Select gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Marital Status</div>
+        <select class="form-select">
+          <option>Select status</option>
+          <option>Single</option>
+          <option>Married</option>
+          <option>Widowed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Occupation</div>
+        <input class="form-input" type="text" placeholder="e.g. Farmer, Teacher">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Mobile Number *</div>
+        <input class="form-input" type="tel" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <div class="form-group">
+        <button class="btn btn-primary" onclick="nextStep(2)">Next: Location →</button>
+      </div>
+    </div>
+
+    <div id="form-step-2" style="display:none;">
+      <div class="form-group">
+        <div class="form-label">State *</div>
+        <select class="form-select">
+          <option>Select state</option>
+          <option selected>Haryana</option>
+          <option>Punjab</option>
+          <option>Uttar Pradesh</option>
+          <option>Rajasthan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">District *</div>
+        <select class="form-select">
+          <option>Select district</option>
+          <option>Ambala</option>
+          <option>Karnal</option>
+          <option>Rohtak</option>
+          <option>Hisar</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Village/Tehsil *</div>
+        <select class="form-select">
+          <option>Select village</option>
+          <option>Shahabad</option>
+          <option>Naraingarh</option>
+          <option>Mullana</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">House Number</div>
+        <input class="form-input" type="text" placeholder="House/Plot number">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Street / Landmark</div>
+        <input class="form-input" type="text" placeholder="Street name or landmark">
+      </div>
+      <div class="form-group">
+        <div class="form-label">PIN Code</div>
+        <input class="form-input" type="number" placeholder="6-digit PIN code">
+      </div>
+      <div class="form-group" style="display:flex;gap:10px;">
+        <button class="btn btn-outline" onclick="nextStep(1)" style="flex:1;">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)" style="flex:2;">Next: Diksha →</button>
+      </div>
+    </div>
+
+    <div id="form-step-3" style="display:none;">
+      <div class="form-group">
+        <div class="form-label">Diksha Status</div>
+        <select class="form-select">
+          <option>None</option>
+          <option selected>Pratham Naam</option>
+          <option>Satnam</option>
+          <option>Saarnaam</option>
+          <option>Saar Shabad</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Pratham Naam Date</div>
+        <input class="form-input" type="date">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Pratham Naam Location</div>
+        <input class="form-input" type="text" placeholder="Where was Diksha received?">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Verification Status</div>
+        <select class="form-select">
+          <option>Pending</option>
+          <option>Verified</option>
+          <option>Unverified</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Remarks</div>
+        <textarea class="form-input" rows="3" placeholder="Additional notes..."></textarea>
+      </div>
+      <div class="form-group" style="display:flex;gap:10px;">
+        <button class="btn btn-outline" onclick="nextStep(2)" style="flex:1;">← Back</button>
+        <button class="btn btn-primary" onclick="saveMember()" style="flex:2;">✅ Save Member</button>
+      </div>
+    </div>
+    <div style="height:24px;"></div>
+  </div>
+</div>
+
+<!-- SEVADARS -->
+<div id="sevadars-screen" class="screen">
+  <div class="header">
+    <span class="header-title">Sevadars</span>
+    <button class="header-icon" onclick="showToast('Add Sevadar form opening...')">➕</button>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search Sevadars...">
+  </div>
+  <div class="filter-chips">
+    <div class="chip active">All (128)</div>
+    <div class="chip" onclick="filterChip(this)">✅ Active</div>
+    <div class="chip" onclick="filterChip(this)">⏸️ Inactive</div>
+    <div class="chip" onclick="filterChip(this)">📋 Field Work</div>
+    <div class="chip" onclick="filterChip(this)">💻 Data Entry</div>
+  </div>
+  <div class="scroll-content" style="padding-bottom:calc(var(--nav-h) + 72px + var(--safe-bottom));">
+    <div style="background:var(--surface);overflow:hidden;">
+      <div class="list-item">
+        <div class="avatar green">SV</div>
+        <div class="list-info">
+          <div class="list-name">Suresh Verma</div>
+          <div class="list-sub">SVD-0042 · 📍 Ambala District</div>
+          <div style="display:flex;gap:4px;margin-top:4px;">
+            <span class="chip" style="padding:2px 8px;font-size:11px;border-radius:12px;border:1px solid var(--border);">Field Verification</span>
+            <span class="chip" style="padding:2px 8px;font-size:11px;border-radius:12px;border:1px solid var(--border);">Data Entry</span>
+          </div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <button onclick="showToast('Managing Suresh Verma')" style="font-size:12px;color:var(--primary);background:none;border:1px solid var(--primary);padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;">Manage</button>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar purple">GS</div>
+        <div class="list-info">
+          <div class="list-name">Gurpreet Singh</div>
+          <div class="list-sub">SVD-0041 · 📍 Karnal District</div>
+          <div style="display:flex;gap:4px;margin-top:4px;">
+            <span class="chip" style="padding:2px 8px;font-size:11px;border-radius:12px;border:1px solid var(--border);">Event Coord.</span>
+          </div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <button onclick="showToast('Managing Gurpreet Singh')" style="font-size:12px;color:var(--primary);background:none;border:1px solid var(--primary);padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;">Manage</button>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar">RJ</div>
+        <div class="list-info">
+          <div class="list-name">Rekha Jain</div>
+          <div class="list-sub">SVD-0040 · 📍 Rohtak District</div>
+          <div style="display:flex;gap:4px;margin-top:4px;">
+            <span class="chip" style="padding:2px 8px;font-size:11px;border-radius:12px;border:1px solid var(--border);">Data Entry</span>
+            <span class="chip" style="padding:2px 8px;font-size:11px;border-radius:12px;border:1px solid var(--border);">Reports</span>
+          </div>
+        </div>
+        <div class="list-right">
+          <span class="badge inactive">Inactive</span>
+          <button onclick="showToast('Managing Rekha Jain')" style="font-size:12px;color:var(--primary);background:none;border:1px solid var(--primary);padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;">Manage</button>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar green">MT</div>
+        <div class="list-info">
+          <div class="list-name">Mohan Thakur</div>
+          <div class="list-sub">SVD-0039 · 📍 Hisar District</div>
+          <div style="display:flex;gap:4px;margin-top:4px;">
+            <span class="chip" style="padding:2px 8px;font-size:11px;border-radius:12px;border:1px solid var(--border);">Field Verification</span>
+          </div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <button onclick="showToast('Managing Mohan Thakur')" style="font-size:12px;color:var(--primary);background:none;border:1px solid var(--primary);padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;">Manage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="fab" onclick="showToast('Opening Add Sevadar form...')">+</button>
+</div>
+
+<!-- REPORTS -->
+<div id="reports-screen" class="screen">
+  <div class="header">
+    <span class="header-title">Reports</span>
+    <button class="header-icon" onclick="showToast('Filters applied')">🔽</button>
+  </div>
+  <div class="scroll-content">
+    <div class="section-title">Report Type</div>
+    <div class="report-type-grid">
+      <div class="report-type-card active" onclick="selectReport(this)">
+        <div class="report-type-icon">🌍</div>
+        <div class="report-type-name">Demographic</div>
+        <div class="report-type-sub">Geographical distribution</div>
+      </div>
+      <div class="report-type-card" onclick="selectReport(this)">
+        <div class="report-type-icon">📈</div>
+        <div class="report-type-name">Operational</div>
+        <div class="report-type-sub">Growth & trends</div>
+      </div>
+      <div class="report-type-card" onclick="selectReport(this)">
+        <div class="report-type-icon">🙏</div>
+        <div class="report-type-name">Diksha Progress</div>
+        <div class="report-type-sub">Spiritual milestones</div>
+      </div>
+      <div class="report-type-card" onclick="selectReport(this)">
+        <div class="report-type-icon">🤝</div>
+        <div class="report-type-name">Sevadar Activity</div>
+        <div class="report-type-sub">Field operations</div>
+      </div>
+    </div>
+
+    <div class="section-title">Geographical Filters</div>
+    <div class="card">
+      <div class="form-group" style="padding:0 0 12px;">
+        <div class="form-label">State</div>
+        <select class="form-select"><option>All States</option><option selected>Haryana</option><option>Punjab</option></select>
+      </div>
+      <div class="form-group" style="padding:0 0 12px;">
+        <div class="form-label">District</div>
+        <select class="form-select"><option>All Districts</option><option>Ambala</option><option>Karnal</option></select>
+      </div>
+      <div class="form-group" style="padding:0;">
+        <div class="form-label">Village</div>
+        <select class="form-select"><option>All Villages</option><option>Shahabad</option></select>
+      </div>
+    </div>
+
+    <div class="section-title">Export Format</div>
+    <div class="card">
+      <div style="display:flex;gap:8px;">
+        <div id="fmt-pdf" class="chip active" onclick="selectFmt(this,'pdf')">📄 PDF</div>
+        <div id="fmt-excel" class="chip" onclick="selectFmt(this,'excel')">📊 Excel</div>
+        <div id="fmt-csv" class="chip" onclick="selectFmt(this,'csv')">📋 CSV</div>
+      </div>
+    </div>
+
+    <div style="padding:0 16px 12px;">
+      <button class="btn btn-primary" onclick="generateReport()">📥 Generate & Export</button>
+    </div>
+
+    <div class="section-title">Recent Downloads</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="list-item">
+        <div style="font-size:28px;width:40px;text-align:center;">📄</div>
+        <div class="list-info">
+          <div class="list-name">Haryana_Demographic.pdf</div>
+          <div class="list-sub">Generated 14 Jun 2026 · 2.3 MB</div>
+        </div>
+        <button onclick="showToast('Downloading...')" style="background:var(--primary-light);color:var(--primary);border:none;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">⬇️</button>
+      </div>
+      <div class="list-item">
+        <div style="font-size:28px;width:40px;text-align:center;">📊</div>
+        <div class="list-info">
+          <div class="list-name">Diksha_Progress_Q2.xlsx</div>
+          <div class="list-sub">Generated 10 Jun 2026 · 1.1 MB</div>
+        </div>
+        <button onclick="showToast('Downloading...')" style="background:var(--primary-light);color:var(--primary);border:none;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;">⬇️</button>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- LOCATIONS -->
+<div id="locations-screen" class="screen">
+  <div class="header">
+    <span class="header-title">Locations</span>
+    <button class="header-icon" onclick="showToast('Add location')">➕</button>
+  </div>
+  <div class="scroll-content">
+    <div class="stats-grid" style="padding-top:12px;">
+      <div class="stat-card">
+        <div class="stat-icon">🗺️</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">States</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏙️</div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Districts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏘️</div>
+        <div class="stat-value">47</div>
+        <div class="stat-label">Villages</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">2847</div>
+        <div class="stat-label">Members</div>
+      </div>
+    </div>
+
+    <div class="section-title">States</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="list-item">
+        <div class="avatar" style="font-size:20px;background:var(--primary-light);">🗺️</div>
+        <div class="list-info">
+          <div class="list-name">Haryana</div>
+          <div class="list-sub">5 Districts · 22 Villages · 1,820 Members</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="chevron">›</span>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar" style="font-size:20px;background:var(--primary-light);">🗺️</div>
+        <div class="list-info">
+          <div class="list-name">Punjab</div>
+          <div class="list-sub">4 Districts · 18 Villages · 742 Members</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="chevron">›</span>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar" style="font-size:20px;background:var(--primary-light);">🗺️</div>
+        <div class="list-info">
+          <div class="list-name">Uttar Pradesh</div>
+          <div class="list-sub">3 Districts · 7 Villages · 285 Members</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+          <span class="chevron">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Haryana · Districts</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="list-item">
+        <div class="avatar green" style="font-size:18px;">🏙️</div>
+        <div class="list-info">
+          <div class="list-name">Ambala</div>
+          <div class="list-sub">6 Villages · 412 Members · 3 Sevadars</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar green" style="font-size:18px;">🏙️</div>
+        <div class="list-info">
+          <div class="list-name">Karnal</div>
+          <div class="list-sub">4 Villages · 328 Members · 2 Sevadars</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+        </div>
+      </div>
+      <div class="list-item">
+        <div class="avatar" style="font-size:18px;background:#FEE8E8;color:#C62828;">🔒</div>
+        <div class="list-info">
+          <div class="list-name">Rohtak</div>
+          <div class="list-sub">⚠️ Has active child records — cannot delete</div>
+        </div>
+        <div class="list-right">
+          <span class="badge active">Active</span>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings-screen" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goBack()">←</button>
+    <span class="header-title">Settings</span>
+  </div>
+  <div class="scroll-content no-nav">
+    <div class="section-title">Account</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="info-row">
+        <div class="info-icon">👤</div>
+        <div class="info-content">
+          <div class="info-label">Logged in as</div>
+          <div class="info-value">Rajesh Kumar (Super Admin)</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🆔</div>
+        <div class="info-content">
+          <div class="info-label">User ID</div>
+          <div class="info-value">USR-0001</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">📍</div>
+        <div class="info-content">
+          <div class="info-label">Assigned Area</div>
+          <div class="info-value">Global (All Regions)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Appearance</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:20px;" id="theme-icon">🌙</span>
+          <div>
+            <div style="font-size:15px;font-weight:500;color:var(--text);">Dark Mode</div>
+            <div style="font-size:12px;color:var(--text3);" id="theme-status">Currently: Light</div>
+          </div>
+        </div>
+        <div class="toggle-track" id="theme-track">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">System</div>
+    <div style="background:var(--surface);margin:0 16px;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+      <div class="list-item" onclick="showToast('Backup started...')">
+        <div class="info-icon">💾</div>
+        <div class="list-info"><div class="list-name">Manual Backup</div><div class="list-sub">Last backup: 14 Jun 2026, 11:30 PM</div></div>
+        <span class="chevron">›</span>
+      </div>
+      <div class="list-item" onclick="showToast('Audit log loading...')">
+        <div class="info-icon">📋</div>
+        <div class="list-info"><div class="list-name">Audit Log</div><div class="list-sub">View all activity records</div></div>
+        <span class="chevron">›</span>
+      </div>
+      <div class="list-item" onclick="showToast('Version 1.0.0 · Build 2026.06')">
+        <div class="info-icon">ℹ️</div>
+        <div class="list-info"><div class="list-name">App Version</div><div class="list-sub">v1.0.0 (2026.06)</div></div>
+        <span class="chevron">›</span>
+      </div>
+    </div>
+
+    <div style="padding:20px 16px;">
+      <button class="btn btn-danger" onclick="doLogout()">🚪 Logout</button>
+    </div>
+    <div style="height:24px;"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notifications-screen" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="goBack()">←</button>
+    <span class="header-title">Notifications</span>
+  </div>
+  <div class="scroll-content no-nav">
+    <div style="background:var(--surface);overflow:hidden;">
+      <div class="list-item">
+        <div style="font-size:26px;width:40px;text-align:center;">👤</div>
+        <div class="list-info">
+          <div class="list-name">New Member Added</div>
+          <div class="list-sub">Arjun Kumar added to Rohtak District</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">2 hours ago</div>
+        </div>
+      </div>
+      <div class="list-item">
+        <div style="font-size:26px;width:40px;text-align:center;">🙏</div>
+        <div class="list-info">
+          <div class="list-name">Diksha Updated</div>
+          <div class="list-sub">Sunita Mehra reached Saar Shabad level</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">5 hours ago</div>
+        </div>
+      </div>
+      <div class="list-item">
+        <div style="font-size:26px;width:40px;text-align:center;">📊</div>
+        <div class="list-info">
+          <div class="list-name">Report Ready</div>
+          <div class="list-sub">Haryana Demographic Report generated</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Yesterday</div>
+        </div>
+      </div>
+      <div class="list-item">
+        <div style="font-size:26px;width:40px;text-align:center;">💾</div>
+        <div class="list-info">
+          <div class="list-name">Backup Complete</div>
+          <div class="list-sub">Automatic backup completed successfully</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">Yesterday</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="main-nav" style="display:none;">
+  <button class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Home</div>
+  </button>
+  <button class="nav-item" id="nav-members" onclick="switchTab('members')">
+    <div class="nav-icon">👥</div>
+    <div class="nav-label">Members</div>
+  </button>
+  <button class="nav-item" id="nav-sevadars" onclick="switchTab('sevadars')">
+    <div class="nav-icon">🤝</div>
+    <div class="nav-label">Sevadars</div>
+  </button>
+  <button class="nav-item" id="nav-reports" onclick="switchTab('reports')">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">Reports</div>
+  </button>
+  <button class="nav-item" id="nav-locations" onclick="switchTab('locations')">
+    <div class="nav-icon">📍</div>
+    <div class="nav-label">Locations</div>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let currentScreen = 'splash-screen';
+let previousScreen = null;
+let isDark = false;
+let currentStep = 1;
+
+// ===== SPLASH =====
+setTimeout(() => {
+  showScreen('login-screen');
+}, 2000);
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  const screens = document.querySelectorAll('.screen');
+  const navScreens = ['dashboard-screen','members-screen','sevadars-screen','reports-screen','locations-screen'];
+  
+  previousScreen = currentScreen;
+  currentScreen = id;
+  
+  screens.forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  
+  const nav = document.getElementById('main-nav');
+  if (navScreens.includes(id)) {
+    nav.style.display = 'flex';
+  } else {
+    nav.style.display = 'none';
+  }
+  
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  if (previousScreen) {
+    showScreen(previousScreen);
+  }
+}
+
+function switchTab(tab) {
+  const tabMap = {
+    dashboard: 'dashboard-screen',
+    members: 'members-screen',
+    sevadars: 'sevadars-screen',
+    reports: 'reports-screen',
+    locations: 'locations-screen'
+  };
+  
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + tab).classList.add('active');
+  showScreen(tabMap[tab]);
+}
+
+// ===== LOGIN =====
+function selectRole(el, role) {
+  document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function togglePwd() {
+  const input = document.getElementById('login-pwd');
+  const eye = document.getElementById('pwd-eye');
+  if (input.type === 'password') {
+    input.type = 'text';
+    eye.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    eye.textContent = '👁️';
+  }
+}
+
+function doLogin() {
+  showToast('🔐 Logging in...');
+  setTimeout(() => {
+    showScreen('dashboard-screen');
+    document.getElementById('main-nav').style.display = 'flex';
+    showToast('✅ Welcome, Rajesh Kumar Ji!');
+  }, 800);
+}
+
+function doLogout() {
+  showScreen('login-screen');
+  showToast('👋 Logged out successfully');
+}
+
+// ===== MEMBER PROFILE =====
+function showMemberProfile() {
+  previousScreen = currentScreen;
+  showScreen('profile-screen');
+}
+
+// ===== FORM STEPS =====
+function nextStep(step) {
+  document.getElementById('form-step-' + currentStep).style.display = 'none';
+  document.getElementById('form-step-' + step).style.display = 'block';
+  
+  const labels = ['', 'Personal Details', 'Location', 'Nam Diksha'];
+  document.getElementById('step-label').textContent = `Step ${step} of 3 · ${labels[step]}`;
+  
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('step-' + i + '-ind').style.background = i <= step ? 'var(--primary)' : 'var(--border)';
+  }
+  
+  currentStep = step;
+}
+
+function saveMember() {
+  showToast('✅ Member saved successfully!');
+  setTimeout(() => goBack(), 500);
+}
+
+// ===== FILTER CHIPS =====
+function filterChip(el) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function filterMembers(val) {
+  // Visual feedback only
+  if (val.length > 0) showToast('🔍 Searching...');
+}
+
+// ===== REPORTS =====
+function selectReport(el) {
+  document.querySelectorAll('.report-type-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectFmt(el, fmt) {
+  document.querySelectorAll('[id^="fmt-"]').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function generateReport() {
+  showToast('⏳ Generating report...');
+  setTimeout(() => showToast('📥 Report downloaded!'), 1500);
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : '');
+  const track = document.getElementById('theme-track');
+  const status = document.getElementById('theme-status');
+  const icon = document.getElementById('theme-icon');
+  track.classList.toggle('on', isDark);
+  status.textContent = isDark ? 'Currently: Dark' : 'Currently: Light';
+  icon.textContent = isDark ? '☀️' : '🌙';
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
